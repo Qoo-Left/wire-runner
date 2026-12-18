@@ -1,1 +1,237 @@
 
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>WIRE RUNNER</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#111827;color:white;font-family:Arial;overflow:hidden;touch-action:none}
+canvas{display:block;width:100vw;height:100dvh}
+#hud{position:fixed;top:12px;left:12px;font-size:14px;pointer-events:none}
+#controls{position:fixed;bottom:20px;width:100%;display:flex;justify-content:space-between;padding:0 18px}
+.group{display:flex;gap:10px;align-items:end}
+button{background:#26364d;color:white;border:2px solid #5a82a9;border-radius:16px;font-size:20px;font-weight:bold;width:65px;height:65px;touch-action:none}
+button.active{background:#1476bd}
+#wire{width:85px;height:85px;background:#075b9b}
+#release{background:#8b3434}
+#msg{position:fixed;top:50%;width:100%;text-align:center;font-size:22px;pointer-events:none}
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+<div id="hud">WIRE RUNNER<br>距離: <span id="distance">0</span> m<br>WIRE: <span id="status">OFF</span></div>
+<div id="msg">WIRE ACTION!</div>
+<div id="controls">
+<div class="group">
+<button id="left">◀</button>
+<button id="right">▶</button>
+</div>
+<div class="group">
+<button id="jump">JUMP</button>
+<button id="release">×</button>
+<button id="wire">WIRE</button>
+</div>
+</div>
+<script>
+const canvas=document.getElementById("game");
+const ctx=canvas.getContext("2d");
+let W,H;
+function resize(){
+ W=canvas.width=innerWidth*devicePixelRatio;
+ H=canvas.height=innerHeight*devicePixelRatio;
+}
+resize();addEventListener("resize",resize);
+
+const scale=devicePixelRatio;
+const buildings=[];
+for(let i=0;i<100;i++){
+ buildings.push({
+  x:i*330,
+  w:220+Math.random()*100,
+  h:250+Math.random()*450
+ });
+}
+const anchors=[];
+buildings.forEach(b=>{
+ anchors.push({x:b.x+30,y: H/scale-b.h});
+ anchors.push({x:b.x+b.w-30,y:H/scale-b.h});
+});
+
+const p={x:100,y:300,vx:0,vy:0,r:15};
+let camera=0;
+let rope=null;
+let keys={};
+let touch={left:false,right:false};
+let jumpLock=false;
+let bestDistance=0;
+const gravity=0.48;
+
+function groundAt(x){
+ let g=H/scale;
+ for(let b of buildings){
+  if(x>=b.x && x<=b.x+b.w){
+   g=H/scale-b.h;
+   break;
+  }
+ }
+ return g;
+}
+
+function hook(){
+ let best=null,dist=600;
+ for(let a of anchors){
+  let dx=a.x-p.x,dy=a.y-p.y;
+  let d=Math.hypot(dx,dy);
+  if(d<dist && dx> -150 && dy<100){
+   best=a;dist=d;
+  }
+ }
+ if(best){
+  rope={x:best.x,y:best.y,len:Math.max(90,Math.hypot(best.x-p.x,best.y-p.y))};
+  document.getElementById("status").textContent="ON";
+ }
+}
+
+function release(){
+ rope=null;
+ document.getElementById("status").textContent="OFF";
+}
+
+function update(){
+ if(touch.left||keys.ArrowLeft||keys.a)p.vx-=0.48;
+ if(touch.right||keys.ArrowRight||keys.d)p.vx+=0.48;
+ p.vx*=0.992;
+ p.vx=Math.max(-10,Math.min(13,p.vx));
+ p.vy+=gravity;
+
+ if(rope){
+  let dx=p.x-rope.x,dy=p.y-rope.y;
+  let d=Math.hypot(dx,dy);
+  if(d>rope.len){
+   let nx=dx/d,ny=dy/d;
+   let excess=d-rope.len;
+   p.x-=nx*excess;
+   p.y-=ny*excess;
+   let outward=p.vx*nx+p.vy*ny;
+   if(outward>0){
+    p.vx-=nx*outward;
+    p.vy-=ny*outward;
+   }
+  }
+ }
+ p.x+=p.vx;
+ p.y+=p.vy;
+
+ let ground=groundAt(p.x);
+ if(p.y+p.r>ground){
+  p.y=ground-p.r;
+  p.vy=0;
+ }
+ if(p.x<0)p.x=0;
+ camera+=(p.x-camera-W/scale*0.35)*0.08;
+ bestDistance=Math.max(bestDistance,p.x);
+ document.getElementById("distance").textContent=Math.floor(bestDistance/10);
+ if(p.y>H/scale+300){
+  p.x=100;p.y=200;p.vx=0;p.vy=0;camera=0;release();
+ }
+}
+
+function draw(){
+ ctx.setTransform(scale,0,0,scale,0,0);
+ let w=W/scale,h=H/scale;
+ ctx.fillStyle="#101d36";ctx.fillRect(0,0,w,h);
+
+ // sky
+ for(let i=0;i<30;i++){
+  let x=(i*170-camera*0.2)%w;
+  if(x<0)x+=w;
+  ctx.fillStyle="#fff";
+  ctx.globalAlpha=0.4;
+  ctx.fillRect(x,(i*73)%h,2,2);
+ }
+ ctx.globalAlpha=1;
+
+ // buildings
+ for(let b of buildings){
+  let x=b.x-camera;
+  if(x<-350||x>w+350)continue;
+  let y=h-b.h;
+  ctx.fillStyle="#263b57";
+  ctx.fillRect(x,y,b.w,b.h);
+  ctx.fillStyle="#47739b";
+  ctx.fillRect(x,y,b.w,7);
+  for(let xx=20;xx<b.w-15;xx+=35){
+   for(let yy=25;yy<b.h-20;yy+=45){
+    ctx.fillStyle="#f4d98a";
+    ctx.globalAlpha=0.6;
+    ctx.fillRect(x+xx,y+yy,15,20);
+   }
+  }
+  ctx.globalAlpha=1;
+ }
+
+ // wire
+ if(rope){
+  ctx.strokeStyle="#48e5ff";
+  ctx.lineWidth=3;
+  ctx.beginPath();
+  ctx.moveTo(p.x-camera,p.y);
+  ctx.lineTo(rope.x-camera,rope.y);
+  ctx.stroke();
+  ctx.fillStyle="#48e5ff";
+  ctx.beginPath();
+  ctx.arc(rope.x-camera,rope.y,6,0,Math.PI*2);
+  ctx.fill();
+ }
+
+ // player
+ ctx.fillStyle="#f5f8ff";
+ ctx.fillRect(p.x-camera-10,p.y-20,20,35);
+ ctx.fillStyle="#49bfff";
+ ctx.beginPath();
+ ctx.arc(p.x-camera,p.y-28,12,0,Math.PI*2);
+ ctx.fill();
+ ctx.strokeStyle="#49bfff";
+ ctx.lineWidth=5;
+ ctx.beginPath();
+ ctx.moveTo(p.x-camera-7,p.y+15);
+ ctx.lineTo(p.x-camera-12,p.y+30);
+ ctx.moveTo(p.x-camera+7,p.y+15);
+ ctx.lineTo(p.x-camera+12,p.y+30);
+ ctx.stroke();
+
+ requestAnimationFrame(loop);
+}
+function loop(){update();draw();}
+
+function doJump(){
+ if(p.vy===0){p.vy=-13;}
+}
+function bind(id,down,up){
+ let b=document.getElementById(id);
+ b.addEventListener("pointerdown",e=>{e.preventDefault();down();b.classList.add("active");});
+ b.addEventListener("pointerup",e=>{e.preventDefault();up();b.classList.remove("active");});
+ b.addEventListener("pointercancel",up);
+}
+bind("left",()=>touch.left=true,()=>touch.left=false);
+bind("right",()=>touch.right=true,()=>touch.right=false);
+bind("jump",doJump,()=>{});
+bind("wire",hook,()=>{});
+bind("release",release,()=>{});
+
+addEventListener("keydown",e=>{
+ keys[e.key]=true;
+ if(e.key===" "){e.preventDefault();doJump();}
+ if(e.key==="w")hook();
+ if(e.key==="s")release();
+});
+addEventListener("keyup",e=>keys[e.key]=false);
+canvas.addEventListener("pointerdown",e=>{
+ if(e.target===canvas)hook();
+});
+loop();
+</script>
+</body>
+</html>
