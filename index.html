@@ -14,7 +14,6 @@ canvas{display:block;width:100vw;height:100dvh}
 .group{display:flex;gap:10px;align-items:end}
 button{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none; touch-action:none; background:#26364d;color:white;border:2px solid #5a82a9;border-radius:16px;font-size:20px;font-weight:bold;width:65px;height:65px;touch-action:none}
 button.active{background:#1476bd}
-#wire{width:85px;height:85px;background:#075b9b}
 #release{background:#8b3434}
 #msg{position:fixed;top:50%;width:100%;text-align:center;font-size:22px;pointer-events:none}
 </style>
@@ -249,7 +248,7 @@ function shootToward(screenX,screenY){
  }
  if(best){
   rope={x:best.x,y:best.y,len:Math.max(90,Math.hypot(best.x-p.x,best.y-p.y))};
-  document.getElementById("status").textContent="ON • タップ方向";
+  document.getElementById("status").textContent="ON • 長押しで巻き取り";
  }
 }
 addEventListener("keydown",e=>{
@@ -268,6 +267,11 @@ canvas.addEventListener("pointerdown",e=>{
    canvas.setPointerCapture(e.pointerId);
   }else{
    shootToward(e.clientX,e.clientY);
+   if(rope){
+    screenHoldPointer=e.pointerId;
+    wireHeld=true;
+    canvas.setPointerCapture(e.pointerId);
+   }
   }
  }
 });
