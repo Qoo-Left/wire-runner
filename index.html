@@ -60,27 +60,24 @@ function resize(){
 resize();window.addEventListener("resize",resize);
 
 const scale=devicePixelRatio;
+const groundY=1100;
 const buildings=[];
 let nextBuildingX=160;
 for(let i=0;i<100;i++){
  const buildingWidth=i===0?90:220+Math.random()*60;
  const buildingX=i===0?0:nextBuildingX;
- buildings.push({
-  x:buildingX,
-  w:buildingWidth,
-  h:i===0?160:250+Math.random()*450
- });
- if(i>0)nextBuildingX=buildingX+buildingWidth+70;
- else nextBuildingX=buildingX+buildingWidth+70;
+ const height=i===0?160:260+Math.random()*520;
+ buildings.push({x:buildingX,w:buildingWidth,h:height,y:groundY-height});
+ nextBuildingX=buildingX+buildingWidth+70;
 }
 const anchors=[];
 buildings.forEach(b=>{
- anchors.push({x:b.x+30,y: H/scale-b.h});
- anchors.push({x:b.x+b.w-30,y:H/scale-b.h});
+ anchors.push({x:b.x+30,y:b.y});
+ anchors.push({x:b.x+b.w-30,y:b.y});
 });
-
-const p={x:45,y:H/scale-190,vx:0,vy:0,r:15};
+const p={x:45,y:groundY-190,vx:0,vy:0,r:15};
 let camera=0;
+let cameraY=groundY-(H/scale)*0.62;
 let rope=null;
 let wireHeld=false;
 let keys={};
@@ -90,16 +87,11 @@ let bestDistance=0;
 const gravity=0.48;
 
 function groundAt(x){
- // スタート地点の床は常に固定して確保する
- if(x>=0 && x<=90)return H/scale-160;
- let g=Infinity;
- for(let b of buildings){
-  if(x>=b.x && x<=b.x+b.w){
-   g=H/scale-b.h;
-   break;
-  }
+ let surface=groundY;
+ for(const b of buildings){
+  if(x>=b.x && x<=b.x+b.w) surface=Math.min(surface,b.y);
  }
- return g;
+ return surface;
 }
 
 function hook(){
@@ -165,22 +157,25 @@ function update(){
  }
  if(p.x<0)p.x=0;
  camera+=(p.x-camera-W/scale*0.35)*0.08;
+ cameraY+=(p.y-cameraY-H/scale*0.55)*0.08;
  bestDistance=Math.max(bestDistance,p.x);
  document.getElementById("distance").textContent=Math.floor(bestDistance/10);
  // キャラ全体が画面外に出ていて、ワイヤー未射出のときだけ初期位置へ戻す
  const viewW=W/scale;
  const viewH=H/scale;
+ const screenY=p.y-cameraY;
  const completelyOutside=
   p.x+p.r-camera<0 ||
   p.x-p.r-camera>viewW ||
-  p.y+p.r<0 ||
-  p.y-p.r>viewH;
+  screenY+p.r<0 ||
+  screenY-p.r>viewH;
  if(completelyOutside && !rope){
   p.x=45;
-  p.y=viewH-190;
+  p.y=groundY-190;
   p.vx=0;
   p.vy=0;
   camera=0;
+  cameraY=groundY-viewH*0.62;
  }
 }
 
@@ -189,62 +184,70 @@ function draw(){
  let w=W/scale,h=H/scale;
  ctx.fillStyle="#101d36";ctx.fillRect(0,0,w,h);
 
- // sky
- for(let i=0;i<30;i++){
+ // 夜空：縦スクロールに少し遅れて星が流れる
+ for(let i=0;i<45;i++){
   let x=(i*170-camera*0.2)%w;
   if(x<0)x+=w;
+  let sy=((i*97-cameraY*0.18)%(h+40)+h+40)%(h+40);
   ctx.fillStyle="#fff";
   ctx.globalAlpha=0.4;
-  ctx.fillRect(x,(i*73)%h,2,2);
+  ctx.fillRect(x,sy,2,2);
  }
  ctx.globalAlpha=1;
 
- // buildings
- for(let b of buildings){
-  let x=b.x-camera;
+ // 地面と道路
+ const groundScreenY=groundY-cameraY;
+ ctx.fillStyle="#182536";
+ ctx.fillRect(0,groundScreenY,w,h-groundScreenY+20);
+ ctx.fillStyle="#52657b";
+ ctx.fillRect(0,groundScreenY,w,7);
+ ctx.fillStyle="#d2b66f";
+ for(let roadX=-(camera%100);roadX<w;roadX+=100){
+  ctx.fillRect(roadX,groundScreenY+45,48,5);
+ }
+
+ // ビル：地面から上に伸びる配置
+ for(const b of buildings){
+  const x=b.x-camera;
   if(x<-350||x>w+350)continue;
-  let y=h-b.h;
+  const y=b.y-cameraY;
+  const bottom=groundY-cameraY;
   ctx.fillStyle="#263b57";
-  ctx.fillRect(x,y,b.w,b.h);
+  ctx.fillRect(x,y,b.w,bottom-y);
   ctx.fillStyle="#47739b";
   ctx.fillRect(x,y,b.w,7);
   for(let xx=20;xx<b.w-15;xx+=35){
    for(let yy=25;yy<b.h-20;yy+=45){
+    const windowY=y+yy;
+    if(windowY>h+10||windowY<-25)continue;
     ctx.fillStyle="#f4d98a";
     ctx.globalAlpha=0.6;
-    ctx.fillRect(x+xx,y+yy,15,20);
+    ctx.fillRect(x+xx,windowY,15,20);
    }
   }
   ctx.globalAlpha=1;
  }
-
- // スタート地点の床を明確に描画
- const startFloorX=0-camera;
- ctx.fillStyle="#344f70";
- ctx.fillRect(startFloorX,h-160,90,160);
- ctx.fillStyle="#9bd8ff";
- ctx.fillRect(startFloorX,h-164,90,4);
 
  // wire
  if(rope){
   ctx.strokeStyle="#48e5ff";
   ctx.lineWidth=3;
   ctx.beginPath();
-  ctx.moveTo(p.x-camera,p.y);
-  ctx.lineTo(rope.x-camera,rope.y);
+  ctx.moveTo(p.x-camera,p.y-cameraY);
+  ctx.lineTo(rope.x-camera,rope.y-cameraY);
   ctx.stroke();
   ctx.fillStyle="#48e5ff";
   ctx.beginPath();
-  ctx.arc(rope.x-camera,rope.y,6,0,Math.PI*2);
+  ctx.arc(rope.x-camera,rope.y-cameraY,6,0,Math.PI*2);
   ctx.fill();
  }
 
  // player
  ctx.fillStyle="#f5f8ff";
- ctx.fillRect(p.x-camera-10,p.y-20,20,35);
+ ctx.fillRect(p.x-camera-10,p.y-cameraY-20,20,35);
  ctx.fillStyle="#49bfff";
  ctx.beginPath();
- ctx.arc(p.x-camera,p.y-28,12,0,Math.PI*2);
+ ctx.arc(p.x-camera,p.y-cameraY-28,12,0,Math.PI*2);
  ctx.fill();
  ctx.strokeStyle="#49bfff";
  ctx.lineWidth=5;
