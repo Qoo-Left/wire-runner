@@ -31,7 +31,6 @@ button.active{background:#1476bd}
 <div class="group">
 <button id="jump">JUMP</button>
 <button id="release">×</button>
-<button id="wire">WIRE</button>
 </div>
 </div>
 <script>
@@ -229,45 +228,59 @@ function bind(id,down,up){
 bind("left",()=>touch.left=true,()=>touch.left=false);
 bind("right",()=>touch.right=true,()=>touch.right=false);
 bind("jump",doJump,()=>{});
-const wireButton=document.getElementById("wire");
-wireButton.addEventListener("pointerdown",e=>{
- e.preventDefault();
- wireButton.setPointerCapture(e.pointerId);
- if(!rope)hook();
- wireHeld=true;
- wireButton.classList.add("active");
-});
-function stopWire(e){
- e.preventDefault();
- wireHeld=false;
- release();
- wireButton.classList.remove("active");
-}
-wireButton.addEventListener("pointerup",stopWire);
-wireButton.addEventListener("pointercancel",stopWire);
-wireButton.addEventListener("lostpointercapture",()=>{
- wireHeld=false;
- release();
- wireButton.classList.remove("active");
-});
 bind("release",release,()=>{});
 
+function shootToward(screenX,screenY){
+ if(rope)return;
+ const worldX=screenX+camera;
+ const worldY=screenY;
+ let best=null,bestScore=Infinity;
+ for(const a of anchors){
+  const dx=a.x-p.x,dy=a.y-p.y;
+  const d=Math.hypot(dx,dy);
+  if(d>3200)continue;
+  // タップ方向にあるアンカーを優先し、近いものを選ぶ
+  const tx=worldX-p.x,ty=worldY-p.y;
+  const t=(dx*tx+dy*ty)/(Math.hypot(tx,ty)||1);
+  if(t<=0)continue;
+  const cross=Math.abs(dx*ty-dy*tx)/(Math.hypot(tx,ty)||1);
+  const score=cross*2+d*0.12;
+  if(score<bestScore){best=a;bestScore=score;}
+ }
+ if(best){
+  rope={x:best.x,y:best.y,len:Math.max(90,Math.hypot(best.x-p.x,best.y-p.y))};
+  document.getElementById("status").textContent="ON • タップ方向";
+ }
+}
 addEventListener("keydown",e=>{
  keys[e.key]=true;
  if(e.key===" "){e.preventDefault();doJump();}
- if(e.key==="w"){
-  if(!rope)hook();
-  wireHeld=true;
- }
  if(e.key==="s")release();
 });
-addEventListener("keyup",e=>{
- keys[e.key]=false;
- if(e.key==="w")release();
-});
+addEventListener("keyup",e=>{keys[e.key]=false;});
+let screenHoldPointer=null;
 canvas.addEventListener("pointerdown",e=>{
- if(e.target===canvas)hook();
+ if(e.target===canvas){
+  e.preventDefault();
+  if(rope){
+   screenHoldPointer=e.pointerId;
+   wireHeld=true;
+   canvas.setPointerCapture(e.pointerId);
+  }else{
+   shootToward(e.clientX,e.clientY);
+  }
+ }
 });
+function endScreenHold(e){
+ if(screenHoldPointer===e.pointerId){
+  screenHoldPointer=null;
+  wireHeld=false;
+ }
+}
+canvas.addEventListener("pointerup",endScreenHold);
+canvas.addEventListener("pointercancel",endScreenHold);
+canvas.addEventListener("lostpointercapture",endScreenHold);
+
 loop();
 </script>
 </body>
