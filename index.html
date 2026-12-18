@@ -129,9 +129,14 @@ function update(){
  p.vy+=gravity;
 
  if(rope){
-  // 発射直後はワイヤーを少しずつ伸ばす
-  if(rope.len<rope.maxLen){
-   rope.len=Math.min(rope.maxLen,rope.len+28);
+  // 発射中はワイヤーだけを伸ばし、主人公をアンカーへ引き寄せない
+  if(rope.extending){
+   rope.len=Math.min(rope.maxLen,rope.len+12);
+   if(rope.len>=rope.maxLen){
+    rope.len=Math.hypot(rope.x-p.x,rope.y-p.y);
+    rope.maxLen=rope.len;
+    rope.extending=false;
+   }
   }else if(wireHeld){
    rope.len=Math.max(55,rope.len-9);
    let rx=rope.x-p.x, ry=rope.y-p.y;
@@ -140,17 +145,20 @@ function update(){
    p.vy+=(ry/rd)*0.22;
    document.getElementById("status").textContent="ON • 巻き取り中";
   }
-  let dx=p.x-rope.x,dy=p.y-rope.y;
-  let d=Math.hypot(dx,dy);
-  if(d>rope.len){
-   let nx=dx/d,ny=dy/d;
-   let excess=d-rope.len;
-   p.x-=nx*excess;
-   p.y-=ny*excess;
-   let outward=p.vx*nx+p.vy*ny;
-   if(outward>0){
-    p.vx-=nx*outward;
-    p.vy-=ny*outward;
+  // 伸び切ってから初めてワイヤーの張力を適用する
+  if(!rope.extending){
+   let dx=p.x-rope.x,dy=p.y-rope.y;
+   let d=Math.hypot(dx,dy);
+   if(d>rope.len){
+    let nx=dx/d,ny=dy/d;
+    let excess=d-rope.len;
+    p.x-=nx*excess;
+    p.y-=ny*excess;
+    let outward=p.vx*nx+p.vy*ny;
+    if(outward>0){
+     p.vx-=nx*outward;
+     p.vy-=ny*outward;
+    }
    }
   }
  }
@@ -304,7 +312,7 @@ function shootToward(screenX,screenY){
  }
  if(best){
   const fullLength=Math.max(90,Math.hypot(best.x-p.x,best.y-p.y));
-  rope={x:best.x,y:best.y,len:24,maxLen:fullLength};
+  rope={x:best.x,y:best.y,len:24,maxLen:fullLength,extending:true};
   document.getElementById("status").textContent="ON • 長押しで巻き取り";
  }
 }
