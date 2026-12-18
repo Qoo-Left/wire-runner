@@ -156,17 +156,10 @@ function update(){
   p.y=roof-p.r;
   p.vy=0;
  }
- // 街の下まで落下したら初期位置へ戻す
+ // 地面に触れたらその場に着地。初期位置へのリセットはしない
  if(p.y+p.r>=groundY){
-  p.x=45;
-  p.y=groundY-190;
-  p.vx=0;
-  p.vy=0;
-  rope=null;
-  wireHeld=false;
-  camera=p.x-(W/scale)*0.5;
-  cameraY=p.y-(H/scale)*0.5;
-  document.getElementById("status").textContent="OFF";
+  p.y=groundY-p.r;
+  if(p.vy>0)p.vy=0;
  }
  if(p.x<0)p.x=0;
  camera+=(p.x-camera-W/scale*0.5)*0.08;
