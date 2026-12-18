@@ -61,12 +61,17 @@ resize();window.addEventListener("resize",resize);
 
 const scale=devicePixelRatio;
 const buildings=[];
+let nextBuildingX=160;
 for(let i=0;i<100;i++){
+ const buildingWidth=i===0?90:220+Math.random()*60;
+ const buildingX=i===0?0:nextBuildingX;
  buildings.push({
-  x:i===0?0:120+i*330,
-  w:i===0?90:220+Math.random()*100,
+  x:buildingX,
+  w:buildingWidth,
   h:i===0?160:250+Math.random()*450
  });
+ if(i>0)nextBuildingX=buildingX+buildingWidth+70;
+ else nextBuildingX=buildingX+buildingWidth+70;
 }
 const anchors=[];
 buildings.forEach(b=>{
