@@ -120,7 +120,7 @@ function update(){
  if(touch.left||keys.ArrowLeft||keys.a)p.vx-=0.48;
  if(touch.right||keys.ArrowRight||keys.d)p.vx+=0.48;
  p.vx*=0.992;
- p.vx=Math.max(-10,Math.min(13,p.vx));
+ p.vx=Math.max(-30,Math.min(30,p.vx));
  p.vy+=gravity;
 
  if(rope){
@@ -180,9 +180,9 @@ function draw(){
 
  // 夜空：縦スクロールに少し遅れて星が流れる
  for(let i=0;i<45;i++){
-  let x=(i*170-camera*0.2)%w;
+  let x=(i*170-camera)%w;
   if(x<0)x+=w;
-  let sy=((i*97-cameraY*0.18)%(h+40)+h+40)%(h+40);
+  let sy=((i*97-cameraY)%(h+40)+h+40)%(h+40);
   ctx.fillStyle="#fff";
   ctx.globalAlpha=0.4;
   ctx.fillRect(x,sy,2,2);
