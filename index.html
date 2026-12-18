@@ -166,8 +166,9 @@ function update(){
   document.getElementById("status").textContent="OFF";
  }
  if(p.x<0)p.x=0;
- camera+=(p.x-camera-W/scale*0.5)*0.08;
- cameraY+=(p.y-cameraY-H/scale*0.5)*0.08;
+ // 主人公を常に画面中央に固定し、背景側を追従させる
+ camera=p.x-W/scale*0.5;
+ cameraY=p.y-H/scale*0.5;
  bestDistance=Math.max(bestDistance,p.x);
  document.getElementById("distance").textContent=Math.floor(bestDistance/10);
 }
