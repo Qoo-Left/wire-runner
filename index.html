@@ -62,6 +62,7 @@ buildings.forEach(b=>{
 const p={x:100,y:300,vx:0,vy:0,r:15};
 let camera=0;
 let rope=null;
+let wireHeld=false;
 let keys={};
 let touch={left:false,right:false};
 let jumpLock=false;
@@ -80,22 +81,24 @@ function groundAt(x){
 }
 
 function hook(){
- let best=null,dist=600;
+ if(rope)return;
+ let best=null,dist=1500;
  for(let a of anchors){
   let dx=a.x-p.x,dy=a.y-p.y;
   let d=Math.hypot(dx,dy);
-  if(d<dist && dx> -150 && dy<100){
+  if(d<dist && dx> -250 && dy<350){
    best=a;dist=d;
   }
  }
  if(best){
   rope={x:best.x,y:best.y,len:Math.max(90,Math.hypot(best.x-p.x,best.y-p.y))};
-  document.getElementById("status").textContent="ON";
+  document.getElementById("status").textContent="ON • 巻き取り中";
  }
 }
 
 function release(){
  rope=null;
+ wireHeld=false;
  document.getElementById("status").textContent="OFF";
 }
 
@@ -107,6 +110,10 @@ function update(){
  p.vy+=gravity;
 
  if(rope){
+  if(wireHeld){
+   rope.len=Math.max(65,rope.len-2.8);
+   document.getElementById("status").textContent="ON • 巻き取り中";
+  }
   let dx=p.x-rope.x,dy=p.y-rope.y;
   let d=Math.hypot(dx,dy);
   if(d>rope.len){
@@ -218,16 +225,28 @@ function bind(id,down,up){
 bind("left",()=>touch.left=true,()=>touch.left=false);
 bind("right",()=>touch.right=true,()=>touch.right=false);
 bind("jump",doJump,()=>{});
-bind("wire",hook,()=>{});
+bind("wire",()=>{
+ if(!rope)hook();
+ wireHeld=true;
+},()=>{
+ wireHeld=false;
+ release();
+});
 bind("release",release,()=>{});
 
 addEventListener("keydown",e=>{
  keys[e.key]=true;
  if(e.key===" "){e.preventDefault();doJump();}
- if(e.key==="w")hook();
+ if(e.key==="w"){
+  if(!rope)hook();
+  wireHeld=true;
+ }
  if(e.key==="s")release();
 });
-addEventListener("keyup",e=>keys[e.key]=false);
+addEventListener("keyup",e=>{
+ keys[e.key]=false;
+ if(e.key==="w")release();
+});
 canvas.addEventListener("pointerdown",e=>{
  if(e.target===canvas)hook();
 });
