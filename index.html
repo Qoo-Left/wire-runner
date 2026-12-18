@@ -131,7 +131,7 @@ function update(){
  if(rope){
   // 変更するのは発射直後の伸びる速度だけ。巻き取り処理は従来のまま。
   if(rope.extending){
-   rope.len=Math.min(rope.maxLen,rope.len+3);
+   rope.len=Math.min(rope.maxLen,rope.len+6);
    if(rope.len>=rope.maxLen){
     rope.len=rope.maxLen;
     rope.extending=false;
