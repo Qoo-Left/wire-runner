@@ -55,7 +55,7 @@ const scale=devicePixelRatio;
 const buildings=[];
 for(let i=0;i<100;i++){
  buildings.push({
-  x:i*330,
+  x:400+i*330,
   w:220+Math.random()*100,
   h:250+Math.random()*450
  });
@@ -66,7 +66,7 @@ buildings.forEach(b=>{
  anchors.push({x:b.x+b.w-30,y:H/scale-b.h});
 });
 
-const p={x:100,y:300,vx:0,vy:0,r:15};
+const p={x:100,y:Math.max(100,H/scale-100),vx:0,vy:0,r:15};
 let camera=0;
 let rope=null;
 let wireHeld=false;
