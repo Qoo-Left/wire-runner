@@ -173,23 +173,6 @@ function update(){
  cameraY+=(p.y-cameraY-H/scale*0.5)*0.08;
  bestDistance=Math.max(bestDistance,p.x);
  document.getElementById("distance").textContent=Math.floor(bestDistance/10);
- // キャラ全体が画面外に出ていて、ワイヤー未射出のときだけ初期位置へ戻す
- const viewW=W/scale;
- const viewH=H/scale;
- const screenY=p.y-cameraY;
- const completelyOutside=
-  p.x+p.r-camera<0 ||
-  p.x-p.r-camera>viewW ||
-  screenY+p.r<0 ||
-  screenY-p.r>viewH;
- if(completelyOutside && !rope){
-  p.x=45;
-  p.y=groundY-190;
-  p.vx=0;
-  p.vy=0;
-  camera=p.x-viewW*0.5;
-  cameraY=p.y-viewH*0.5;
- }
 }
 
 function draw(){
