@@ -117,10 +117,15 @@ function release(){
 }
 
 function update(){
- if(touch.left||keys.ArrowLeft||keys.a)p.vx-=0.8;
- if(touch.right||keys.ArrowRight||keys.d)p.vx+=0.8;
- p.vx*=0.992;
- p.vx=Math.max(-60,Math.min(60,p.vx));
+ // 現在いる足場に接地しているか判定
+ const currentSurface=groundAt(p.x);
+ const grounded=p.vy===0 && p.y+p.r>=currentSurface-1;
+ const moveAccel=grounded?1.5:0.28;
+ const horizontalLimit=grounded?20:24;
+ if(touch.left||keys.ArrowLeft||keys.a)p.vx-=moveAccel;
+ if(touch.right||keys.ArrowRight||keys.d)p.vx+=moveAccel;
+ p.vx*=grounded?0.96:0.99;
+ p.vx=Math.max(-horizontalLimit,Math.min(horizontalLimit,p.vx));
  p.vy+=gravity;
 
  if(rope){
@@ -146,6 +151,8 @@ function update(){
    }
   }
  }
+ // ワイヤーの力が加わった後も、状態ごとの横速度上限を守る
+ p.vx=Math.max(-horizontalLimit,Math.min(horizontalLimit,p.vx));
  p.x+=p.vx;
  p.y+=p.vy;
 
