@@ -82,11 +82,11 @@ function groundAt(x){
 
 function hook(){
  if(rope)return;
- let best=null,dist=1500;
+ let best=null,dist=2200;
  for(let a of anchors){
   let dx=a.x-p.x,dy=a.y-p.y;
   let d=Math.hypot(dx,dy);
-  if(d<dist && dx> -250 && dy<350){
+  if(d<dist && dx> -300 && dy<500){
    best=a;dist=d;
   }
  }
@@ -111,7 +111,7 @@ function update(){
 
  if(rope){
   if(wireHeld){
-   rope.len=Math.max(65,rope.len-2.8);
+   rope.len=Math.max(65,rope.len-6);
    document.getElementById("status").textContent="ON • 巻き取り中";
   }
   let dx=p.x-rope.x,dy=p.y-rope.y;
