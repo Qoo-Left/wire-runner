@@ -149,8 +149,9 @@ function update(){
  camera+=(p.x-camera-W/scale*0.35)*0.08;
  bestDistance=Math.max(bestDistance,p.x);
  document.getElementById("distance").textContent=Math.floor(bestDistance/10);
+ // ビルの隙間から落ちても初期位置へ戻さず、そのまま落下させる
  if(p.y>H/scale+300){
-  p.x=100;p.y=200;p.vx=0;p.vy=0;camera=0;release();
+  release();
  }
 }
 
