@@ -156,11 +156,10 @@ function update(){
   p.y=roof-p.r;
   p.vy=0;
  }
- // 地面に触れたら、その場で完全停止する。初期位置へ戻す処理は行わない
+ // 地面に接している間は縦方向だけ止め、横方向の速度は維持する
  if(p.y+p.r>=groundY){
   p.y=groundY-p.r;
   p.vy=0;
-  p.vx=0;
   rope=null;
   wireHeld=false;
   document.getElementById("status").textContent="OFF";
