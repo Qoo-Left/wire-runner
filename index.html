@@ -149,10 +149,16 @@ function update(){
  p.x+=p.vx;
  p.y+=p.vy;
 
- // 建物の上面だけを床として扱い、側面への接触で上方向へ押し上げない
- let ground=groundAt(p.x);
- if(Number.isFinite(ground) && p.y+p.r>ground && p.y<ground){
-  p.y=ground-p.r;
+ // ビルの屋上を上から通過したときだけ着地
+ const previousY=p.y-p.vy;
+ const roof=groundAt(p.x);
+ if(roof<groundY && p.vy>0 && previousY+p.r<=roof && p.y+p.r>=roof){
+  p.y=roof-p.r;
+  p.vy=0;
+ }
+ // 街全体の下に常設の地面を設置。落下してもすり抜けない
+ if(p.y+p.r>=groundY){
+  p.y=groundY-p.r;
   if(p.vy>0)p.vy=0;
  }
  if(p.x<0)p.x=0;
