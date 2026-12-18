@@ -233,15 +233,21 @@ function draw(){
 
  // wire
  if(rope){
+  const dx=rope.x-p.x;
+  const dy=rope.y-p.y;
+  const distance=Math.hypot(dx,dy)||1;
+  const progress=Math.min(1,rope.len/distance);
+  const tipX=p.x+dx*progress;
+  const tipY=p.y+dy*progress;
   ctx.strokeStyle="#48e5ff";
   ctx.lineWidth=3;
   ctx.beginPath();
   ctx.moveTo(p.x-camera,p.y-cameraY);
-  ctx.lineTo(rope.x-camera,rope.y-cameraY);
+  ctx.lineTo(tipX-camera,tipY-cameraY);
   ctx.stroke();
   ctx.fillStyle="#48e5ff";
   ctx.beginPath();
-  ctx.arc(rope.x-camera,rope.y-cameraY,6,0,Math.PI*2);
+  ctx.arc(tipX-camera,tipY-cameraY,5,0,Math.PI*2);
   ctx.fill();
  }
 
