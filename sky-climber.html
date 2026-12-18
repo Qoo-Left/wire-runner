@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>SKY CLIMBER</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#12203b;font-family:system-ui,sans-serif;touch-action:none}canvas{display:block;width:100%;height:100%}
+#hud{position:fixed;top:12px;left:14px;color:white;font-weight:800;text-shadow:0 2px 4px #10203b;font-size:16px;pointer-events:none}
+#help{position:fixed;top:12px;right:14px;color:#d9e9ff;font-size:12px;text-align:right;pointer-events:none}
+#controls{position:fixed;bottom:18px;left:0;right:0;display:flex;justify-content:space-between;padding:0 18px}
+.group{display:flex;gap:10px}
+button{width:66px;height:66px;border-radius:18px;border:2px solid #ffffff66;background:#ffffff24;color:white;font-size:25px;font-weight:800;touch-action:none;backdrop-filter:blur(4px)}
+button:active{background:#ffffff55;transform:scale(.96)}#jump{width:82px;background:#24a89b88;font-size:16px}
+#screen{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#08132999;color:white}
+#card{width:min(88vw,370px);padding:26px;border:1px solid #ffffff30;border-radius:24px;background:#1b2d4bee;text-align:center;box-shadow:0 20px 60px #0005}
+h1{margin:0 0 8px;letter-spacing:2px}p{color:#d7e4f7;line-height:1.6;font-size:14px}#start{width:100%;height:52px;border:0;border-radius:14px;background:#25a99f;font-size:17px}
+.hide{display:none!important}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="hud">SKY CLIMBER<br>高さ <span id="score">0</span> m<br>最高記録 <span id="best">0</span> m</div>
+<div id="help">PC：← → / A D<br>ジャンプ：Space / W<br>スマホ：画面下のボタン</div>
+<div id="controls"><div class="group"><button id="left">◀</button><button id="right">▶</button></div><button id="jump">JUMP</button></div>
+<div id="screen"><div id="card"><h1>SKY CLIMBER</h1><p>足場をジャンプして、空の塔を登ろう！<br>落ちる前に次の足場へ。</p><button id="start">ゲームスタート</button></div></div>
+<script>
+(()=>{
+const canvas=document.getElementById('c'),ctx=canvas.getContext('2d');
+const scoreEl=document.getElementById('score'),bestEl=document.getElementById('best'),screen=document.getElementById('screen'),start=document.getElementById('start');
+let W=innerWidth,H=innerHeight,D=Math.min(devicePixelRatio||1,2);
+function resize(){W=innerWidth;H=innerHeight;D=Math.min(devicePixelRatio||1,2);canvas.width=W*D;canvas.height=H*D;ctx.setTransform(D,0,0,D,0,0)}
+addEventListener('resize',resize);resize();
+let best=0;try{best=+(localStorage.getItem('skyClimberBest')||0)}catch(e){}bestEl.textContent=best;
+const input={left:false,right:false};
+let player,plats,camera,peak,active=false,last=0,worldTop=0;
+const gravity=1450,jump=-640,speed=285;
+function platform(x,y,w,type='normal'){return{x,y,w,h:13,type,dir:Math.random()<.5?-1:1,v:45+Math.random()*55}}
+function reset(){
+player={x:W/2-14,y:H-145,w:28,h:38,vx:0,vy:0,on:false};
+plats=[platform(W/2-70,H-90,140)];
+let y=H-180;while(y>-H*1.6){const w=72+Math.random()*58;plats.push(platform(Math.random()*(W-w-18)+9,y,w,Math.random()<.13?'moving':'normal'));y-=80+Math.random()*48}
+camera=0;peak=0;worldTop=Math.min(...plats.map(p=>p.y));active=true;last=performance.now();screen.classList.add('hide');requestAnimationFrame(loop)
+}
+function end(){
+active=false;const s=Math.floor(peak/10);best=Math.max(best,s);try{localStorage.setItem('skyClimberBest',best)}catch(e){}
+bestEl.textContent=best;document.querySelector('#card h1').textContent='GAME OVER';document.querySelector('#card p').innerHTML='到達高度：<b>'+s+' m</b><br>もう一度挑戦して記録を更新しよう！';start.textContent='リトライ';screen.classList.remove('hide')
+}
+function update(dt){
+if(!active)return;
+dt=Math.min(dt,.032);
+player.vx=(input.right?speed:0)-(input.left?speed:0);
+player.x+=player.vx*dt;
+if(player.x+player.w<0)player.x=W;if(player.x>W)player.x=-player.w;
+for(const p of plats)if(p.type==='moving'){p.x+=p.dir*p.v*dt;if(p.x<5||p.x+p.w>W-5)p.dir*=-1}
+const oldBottom=player.y+player.h;player.vy+=gravity*dt;player.y+=player.vy*dt;player.on=false;
+if(player.vy>0){for(const p of plats){const b=player.y+player.h;if(oldBottom<=p.y+2&&b>=p.y&&player.x+player.w>p.x&&player.x<p.x+p.w){player.y=p.y-player.h;player.vy=jump;player.on=true;break}}}
+if(player.y-camera<H*.4)camera=player.y-H*.4;
+peak=Math.max(peak,H-145-(player.y-camera));scoreEl.textContent=Math.floor(peak/10);
+let top=Math.min(...plats.map(p=>p.y));while(top>camera-160){const y=top-85-Math.random()*50,w=70+Math.random()*65;plats.push(platform(Math.random()*(W-w-18)+9,y,w,Math.random()<.15?'moving':'normal'));top=y}
+plats=plats.filter(p=>p.y-camera<H+120&&p.y>camera-H*2);
+if(player.y-camera>H+60)end()
+}
+function draw(){
+const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#182a50');g.addColorStop(1,'#83c4df');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+ctx.globalAlpha=.15;ctx.fillStyle='#fff';for(let i=0;i<10;i++){let x=(i*137+30)%W,y=((i*213-camera*.2)%(H+90)+H+90)%(H+90);ctx.beginPath();ctx.ellipse(x,y,45,13,0,0,Math.PI*2);ctx.fill()}ctx.globalAlpha=1;
+for(const p of plats){const y=p.y-camera;ctx.fillStyle=p.type==='moving'?'#e9b95f':'#2b536e';ctx.fillRect(p.x,y,p.w,p.h);ctx.fillStyle=p.type==='moving'?'#ffe4a2':'#67d7c5';ctx.fillRect(p.x,y,p.w,4)}
+const y=player.y-camera;ctx.fillStyle='#162947';ctx.fillRect(player.x+3,y+13,player.w-6,25);ctx.fillStyle='#ffd2a2';ctx.fillRect(player.x+6,y,player.w-12,14);ctx.fillStyle='#48cdbd';ctx.fillRect(player.x+2,y+14,player.w-4,18);ctx.fillStyle='#162947';ctx.fillRect(player.x+4,y+30,8,8);ctx.fillRect(player.x+16,y+30,8,8);
+ctx.strokeStyle='#ffffff35';ctx.setLineDash([5,8]);ctx.beginPath();ctx.moveTo(0,H*.4);ctx.lineTo(W,H*.4);ctx.stroke();ctx.setLineDash([]);
+}
+function loop(now){if(!active)return;const dt=(now-last)/1000;last=now;update(dt);draw();if(active)requestAnimationFrame(loop)}
+function bind(id,key){const b=document.getElementById(id);b.addEventListener('pointerdown',e=>{e.preventDefault();input[key]=true;b.setPointerCapture(e.pointerId)});const off=e=>{e.preventDefault();input[key]=false};b.addEventListener('pointerup',off);b.addEventListener('pointercancel',off);b.addEventListener('lostpointercapture',()=>input[key]=false)}
+bind('left','left');bind('right','right');
+document.getElementById('jump').addEventListener('pointerdown',e=>{e.preventDefault();if(active&&player&&(player.on||player.vy>-35))player.vy=jump});
+addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight',' ','a','d','A','D','w','W'].includes(e.key))e.preventDefault();if(e.key==='ArrowLeft'||e.key.toLowerCase()==='a')input.left=true;if(e.key==='ArrowRight'||e.key.toLowerCase()==='d')input.right=true;if(e.key===' '||e.key.toLowerCase()==='w'){if(active&&player&&(player.on||player.vy>-35))player.vy=jump}});
+addEventListener('keyup',e=>{if(e.key==='ArrowLeft'||e.key.toLowerCase()==='a')input.left=false;if(e.key==='ArrowRight'||e.key.toLowerCase()==='d')input.right=false});
+start.addEventListener('click',reset);
+draw();
+})();
+</script>
+</body>
+</html>
