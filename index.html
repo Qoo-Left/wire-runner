@@ -252,10 +252,10 @@ function draw(){
  ctx.strokeStyle="#49bfff";
  ctx.lineWidth=5;
  ctx.beginPath();
- ctx.moveTo(p.x-camera-7,p.y+15);
- ctx.lineTo(p.x-camera-12,p.y+30);
- ctx.moveTo(p.x-camera+7,p.y+15);
- ctx.lineTo(p.x-camera+12,p.y+30);
+ ctx.moveTo(p.x-camera-7,p.y-cameraY+15);
+ ctx.lineTo(p.x-camera-12,p.y-cameraY+30);
+ ctx.moveTo(p.x-camera+7,p.y-cameraY+15);
+ ctx.lineTo(p.x-camera+12,p.y-cameraY+30);
  ctx.stroke();
 
  requestAnimationFrame(loop);
