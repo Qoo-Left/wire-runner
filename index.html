@@ -64,7 +64,7 @@ const buildings=[];
 for(let i=0;i<100;i++){
  buildings.push({
   x:i===0?0:120+i*330,
-  w:i===0?260:220+Math.random()*100,
+  w:i===0?160:220+Math.random()*100,
   h:i===0?160:250+Math.random()*450
  });
 }
@@ -86,7 +86,7 @@ const gravity=0.48;
 
 function groundAt(x){
  // スタート地点の床は常に固定して確保する
- if(x>=0 && x<=260)return H/scale-160;
+ if(x>=0 && x<=160)return H/scale-160;
  let g=Infinity;
  for(let b of buildings){
   if(x>=b.x && x<=b.x+b.w){
@@ -210,9 +210,9 @@ function draw(){
  // スタート地点の床を明確に描画
  const startFloorX=0-camera;
  ctx.fillStyle="#344f70";
- ctx.fillRect(startFloorX,h-160,260,160);
+ ctx.fillRect(startFloorX,h-160,160,160);
  ctx.fillStyle="#9bd8ff";
- ctx.fillRect(startFloorX,h-164,260,4);
+ ctx.fillRect(startFloorX,h-164,160,4);
 
  // wire
  if(rope){
