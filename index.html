@@ -63,9 +63,9 @@ const scale=devicePixelRatio;
 const buildings=[];
 for(let i=0;i<100;i++){
  buildings.push({
-  x:120+i*330,
-  w:i===0?300:220+Math.random()*100,
-  h:i===0?200:250+Math.random()*450
+  x:i===0?0:120+i*330,
+  w:i===0?420:220+Math.random()*100,
+  h:i===0?160:250+Math.random()*450
  });
 }
 const anchors=[];
@@ -74,7 +74,7 @@ buildings.forEach(b=>{
  anchors.push({x:b.x+b.w-30,y:H/scale-b.h});
 });
 
-const p={x:100,y:H/scale-215,vx:0,vy:0,r:15};
+const p={x:100,y:H/scale-175,vx:0,vy:0,r:15};
 let camera=0;
 let rope=null;
 let wireHeld=false;
