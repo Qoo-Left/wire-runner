@@ -129,24 +129,23 @@ function update(){
  p.vy+=gravity;
 
  if(rope){
-  // 発射中はワイヤーだけを伸ばし、主人公をアンカーへ引き寄せない
+  // 変更するのは発射直後の伸びる速度だけ。巻き取り処理は従来のまま。
   if(rope.extending){
-   rope.len=Math.min(rope.maxLen,rope.len+12);
+   rope.len=Math.min(rope.maxLen,rope.len+3);
    if(rope.len>=rope.maxLen){
-    rope.len=Math.hypot(rope.x-p.x,rope.y-p.y);
-    rope.maxLen=rope.len;
+    rope.len=rope.maxLen;
     rope.extending=false;
    }
-  }else if(wireHeld){
-   rope.len=Math.max(55,rope.len-9);
-   let rx=rope.x-p.x, ry=rope.y-p.y;
-   let rd=Math.hypot(rx,ry)||1;
-   p.vx+=(rx/rd)*0.22;
-   p.vy+=(ry/rd)*0.22;
-   document.getElementById("status").textContent="ON • 巻き取り中";
   }
-  // 伸び切ってから初めてワイヤーの張力を適用する
   if(!rope.extending){
+   if(wireHeld){
+    rope.len=Math.max(55,rope.len-9);
+    let rx=rope.x-p.x, ry=rope.y-p.y;
+    let rd=Math.hypot(rx,ry)||1;
+    p.vx+=(rx/rd)*0.22;
+    p.vy+=(ry/rd)*0.22;
+    document.getElementById("status").textContent="ON • 巻き取り中";
+   }
    let dx=p.x-rope.x,dy=p.y-rope.y;
    let d=Math.hypot(dx,dy);
    if(d>rope.len){
