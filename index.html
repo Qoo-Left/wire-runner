@@ -140,10 +140,11 @@ function update(){
  p.x+=p.vx;
  p.y+=p.vy;
 
+ // 建物の上面だけを床として扱い、側面への接触で上方向へ押し上げない
  let ground=groundAt(p.x);
- if(p.y+p.r>ground){
+ if(p.y+p.r>ground && p.y<ground){
   p.y=ground-p.r;
-  p.vy=0;
+  if(p.vy>0)p.vy=0;
  }
  if(p.x<0)p.x=0;
  camera+=(p.x-camera-W/scale*0.35)*0.08;
