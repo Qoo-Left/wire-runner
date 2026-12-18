@@ -117,10 +117,10 @@ function release(){
 }
 
 function update(){
- if(touch.left||keys.ArrowLeft||keys.a)p.vx-=0.48;
- if(touch.right||keys.ArrowRight||keys.d)p.vx+=0.48;
+ if(touch.left||keys.ArrowLeft||keys.a)p.vx-=0.8;
+ if(touch.right||keys.ArrowRight||keys.d)p.vx+=0.8;
  p.vx*=0.992;
- p.vx=Math.max(-30,Math.min(30,p.vx));
+ p.vx=Math.max(-60,Math.min(60,p.vx));
  p.vy+=gravity;
 
  if(rope){
