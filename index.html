@@ -64,7 +64,7 @@ const buildings=[];
 for(let i=0;i<100;i++){
  buildings.push({
   x:i===0?0:120+i*330,
-  w:i===0?420:220+Math.random()*100,
+  w:i===0?260:220+Math.random()*100,
   h:i===0?160:250+Math.random()*450
  });
 }
@@ -86,8 +86,8 @@ const gravity=0.48;
 
 function groundAt(x){
  // スタート地点の床は常に固定して確保する
- if(x>=0 && x<=520)return H/scale-160;
- let g=H/scale;
+ if(x>=0 && x<=260)return H/scale-160;
+ let g=Infinity;
  for(let b of buildings){
   if(x>=b.x && x<=b.x+b.w){
    g=H/scale-b.h;
@@ -154,7 +154,7 @@ function update(){
 
  // 建物の上面だけを床として扱い、側面への接触で上方向へ押し上げない
  let ground=groundAt(p.x);
- if(p.y+p.r>ground && p.y<ground){
+ if(Number.isFinite(ground) && p.y+p.r>ground && p.y<ground){
   p.y=ground-p.r;
   if(p.vy>0)p.vy=0;
  }
@@ -163,7 +163,7 @@ function update(){
  bestDistance=Math.max(bestDistance,p.x);
  document.getElementById("distance").textContent=Math.floor(bestDistance/10);
  // 画面下へ落ちたら、スタート地点の上空から落下して復帰する
- if(p.y>H/scale+100){
+ if(p.y>H/scale+30){
   release();
   p.x=100;
   p.y=-40;
@@ -210,9 +210,9 @@ function draw(){
  // スタート地点の床を明確に描画
  const startFloorX=0-camera;
  ctx.fillStyle="#344f70";
- ctx.fillRect(startFloorX,h-160,520,160);
+ ctx.fillRect(startFloorX,h-160,260,160);
  ctx.fillStyle="#9bd8ff";
- ctx.fillRect(startFloorX,h-164,520,4);
+ ctx.fillRect(startFloorX,h-164,260,4);
 
  // wire
  if(rope){
