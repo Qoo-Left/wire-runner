@@ -131,7 +131,7 @@ function update(){
  if(rope){
   // 変更するのは発射直後の伸びる速度だけ。巻き取り処理は従来のまま。
   if(rope.extending){
-   rope.len=Math.min(rope.maxLen,rope.len+6);
+   rope.len=Math.min(rope.maxLen,rope.len+12);
    if(rope.len>=rope.maxLen){
     rope.len=rope.maxLen;
     rope.extending=false;
@@ -177,9 +177,7 @@ function update(){
  if(p.y+p.r>=groundY){
   p.y=groundY-p.r;
   p.vy=0;
-  rope=null;
-  wireHeld=false;
-  document.getElementById("status").textContent="OFF";
+  // 接地中でもワイヤーの射出・接続を維持する
  }
  if(p.x<0)p.x=0;
  // 主人公を常に画面中央に固定し、背景側を追従させる
