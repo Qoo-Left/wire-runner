@@ -6,13 +6,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>WIRE RUNNER</title>
 <style>
-*{box-sizing:border-box}
+*{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 body{margin:0;background:#111827;color:white;font-family:Arial;overflow:hidden;touch-action:none}
 canvas{display:block;width:100vw;height:100dvh}
 #hud{position:fixed;top:12px;left:12px;font-size:14px;pointer-events:none}
 #controls{position:fixed;bottom:20px;width:100%;display:flex;justify-content:space-between;padding:0 18px}
 .group{display:flex;gap:10px;align-items:end}
-button{background:#26364d;color:white;border:2px solid #5a82a9;border-radius:16px;font-size:20px;font-weight:bold;width:65px;height:65px;touch-action:none}
+button{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none; touch-action:none; background:#26364d;color:white;border:2px solid #5a82a9;border-radius:16px;font-size:20px;font-weight:bold;width:65px;height:65px;touch-action:none}
 button.active{background:#1476bd}
 #wire{width:85px;height:85px;background:#075b9b}
 #release{background:#8b3434}
@@ -82,11 +82,11 @@ function groundAt(x){
 
 function hook(){
  if(rope)return;
- let best=null,dist=2200;
+ let best=null,dist=3200;
  for(let a of anchors){
   let dx=a.x-p.x,dy=a.y-p.y;
   let d=Math.hypot(dx,dy);
-  if(d<dist && dx> -300 && dy<500){
+  if(d<dist && dx> -500 && dy<900){
    best=a;dist=d;
   }
  }
@@ -111,7 +111,11 @@ function update(){
 
  if(rope){
   if(wireHeld){
-   rope.len=Math.max(65,rope.len-6);
+   rope.len=Math.max(55,rope.len-9);
+   let rx=rope.x-p.x, ry=rope.y-p.y;
+   let rd=Math.hypot(rx,ry)||1;
+   p.vx+=(rx/rd)*0.22;
+   p.vy+=(ry/rd)*0.22;
    document.getElementById("status").textContent="ON • 巻き取り中";
   }
   let dx=p.x-rope.x,dy=p.y-rope.y;
@@ -225,12 +229,26 @@ function bind(id,down,up){
 bind("left",()=>touch.left=true,()=>touch.left=false);
 bind("right",()=>touch.right=true,()=>touch.right=false);
 bind("jump",doJump,()=>{});
-bind("wire",()=>{
+const wireButton=document.getElementById("wire");
+wireButton.addEventListener("pointerdown",e=>{
+ e.preventDefault();
+ wireButton.setPointerCapture(e.pointerId);
  if(!rope)hook();
  wireHeld=true;
-},()=>{
+ wireButton.classList.add("active");
+});
+function stopWire(e){
+ e.preventDefault();
  wireHeld=false;
  release();
+ wireButton.classList.remove("active");
+}
+wireButton.addEventListener("pointerup",stopWire);
+wireButton.addEventListener("pointercancel",stopWire);
+wireButton.addEventListener("lostpointercapture",()=>{
+ wireHeld=false;
+ release();
+ wireButton.classList.remove("active");
 });
 bind("release",release,()=>{});
 
