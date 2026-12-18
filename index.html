@@ -23,6 +23,7 @@ button.active{background:#1476bd}
 <canvas id="game"></canvas>
 <div id="hud">WIRE RUNNER<br>距離: <span id="distance">0</span> m<br>WIRE: <span id="status">OFF</span></div>
 <div id="msg">WIRE ACTION!</div>
+<div id="error" style="display:none;position:fixed;inset:0;background:#111827;color:#fff;padding:24px;font:16px monospace;z-index:9999;white-space:pre-wrap;overflow:auto"></div>
 <div id="controls">
 <div class="group">
 <button id="left">◀</button>
@@ -42,14 +43,21 @@ document.querySelectorAll('#wire, #wireButton, .wire-button, button').forEach(bt
  }
 });
 
+const errorBox=document.getElementById("error");
+window.addEventListener("error",e=>{errorBox.style.display="block";errorBox.textContent="ゲーム起動エラー\n"+(e.message||"不明なエラー")+"\n"+(e.filename||"")+" : "+(e.lineno||"");});
+window.addEventListener("unhandledrejection",e=>{errorBox.style.display="block";errorBox.textContent="ゲーム起動エラー\n"+String(e.reason);});
 const canvas=document.getElementById("game");
 const ctx=canvas.getContext("2d");
+if(!ctx){errorBox.style.display="block";errorBox.textContent="Canvas描画機能を取得できませんでした。";throw new Error("Canvas context unavailable");}
 let W,H;
 function resize(){
- W=canvas.width=innerWidth*devicePixelRatio;
- H=canvas.height=innerHeight*devicePixelRatio;
+ const ratio=window.devicePixelRatio||1;
+ W=canvas.width=Math.max(1,Math.floor(window.innerWidth*ratio));
+ H=canvas.height=Math.max(1,Math.floor(window.innerHeight*ratio));
+ canvas.style.width=window.innerWidth+"px";
+ canvas.style.height=window.innerHeight+"px";
 }
-resize();addEventListener("resize",resize);
+resize();window.addEventListener("resize",resize);
 
 const scale=devicePixelRatio;
 const buildings=[];
