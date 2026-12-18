@@ -129,7 +129,10 @@ function update(){
  p.vy+=gravity;
 
  if(rope){
-  if(wireHeld){
+  // 発射直後はワイヤーを少しずつ伸ばす
+  if(rope.len<rope.maxLen){
+   rope.len=Math.min(rope.maxLen,rope.len+28);
+  }else if(wireHeld){
    rope.len=Math.max(55,rope.len-9);
    let rx=rope.x-p.x, ry=rope.y-p.y;
    let rd=Math.hypot(rx,ry)||1;
@@ -294,7 +297,8 @@ function shootToward(screenX,screenY){
   if(score<bestScore){best=a;bestScore=score;}
  }
  if(best){
-  rope={x:best.x,y:best.y,len:Math.max(90,Math.hypot(best.x-p.x,best.y-p.y))};
+  const fullLength=Math.max(90,Math.hypot(best.x-p.x,best.y-p.y));
+  rope={x:best.x,y:best.y,len:24,maxLen:fullLength};
   document.getElementById("status").textContent="ON • 長押しで巻き取り";
  }
 }
