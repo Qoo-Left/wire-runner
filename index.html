@@ -74,7 +74,7 @@ buildings.forEach(b=>{
  anchors.push({x:b.x+b.w-30,y:H/scale-b.h});
 });
 
-const p={x:100,y:H/scale-175,vx:0,vy:0,r:15};
+const p={x:100,y:H/scale-190,vx:0,vy:0,r:15};
 let camera=0;
 let rope=null;
 let wireHeld=false;
@@ -85,6 +85,8 @@ let bestDistance=0;
 const gravity=0.48;
 
 function groundAt(x){
+ // スタート地点の床は常に固定して確保する
+ if(x>=0 && x<=520)return H/scale-160;
  let g=H/scale;
  for(let b of buildings){
   if(x>=b.x && x<=b.x+b.w){
@@ -199,6 +201,13 @@ function draw(){
   }
   ctx.globalAlpha=1;
  }
+
+ // スタート地点の床を明確に描画
+ const startFloorX=0-camera;
+ ctx.fillStyle="#344f70";
+ ctx.fillRect(startFloorX,h-160,520,160);
+ ctx.fillStyle="#9bd8ff";
+ ctx.fillRect(startFloorX,h-164,520,4);
 
  // wire
  if(rope){
