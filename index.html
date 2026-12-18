@@ -156,10 +156,17 @@ function update(){
   p.y=roof-p.r;
   p.vy=0;
  }
- // 街全体の下に常設の地面を設置。落下してもすり抜けない
+ // 街の下まで落下したら初期位置へ戻す
  if(p.y+p.r>=groundY){
-  p.y=groundY-p.r;
-  if(p.vy>0)p.vy=0;
+  p.x=45;
+  p.y=groundY-190;
+  p.vx=0;
+  p.vy=0;
+  rope=null;
+  wireHeld=false;
+  camera=0;
+  cameraY=groundY-(H/scale)*0.62;
+  document.getElementById("status").textContent="OFF";
  }
  if(p.x<0)p.x=0;
  camera+=(p.x-camera-W/scale*0.35)*0.08;
