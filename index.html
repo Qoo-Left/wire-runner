@@ -156,10 +156,14 @@ function update(){
   p.y=roof-p.r;
   p.vy=0;
  }
- // 地面に触れたらその場に着地。初期位置へのリセットはしない
+ // 地面に触れたら、その場で完全停止する。初期位置へ戻す処理は行わない
  if(p.y+p.r>=groundY){
   p.y=groundY-p.r;
-  if(p.vy>0)p.vy=0;
+  p.vy=0;
+  p.vx=0;
+  rope=null;
+  wireHeld=false;
+  document.getElementById("status").textContent="OFF";
  }
  if(p.x<0)p.x=0;
  camera+=(p.x-camera-W/scale*0.5)*0.08;
