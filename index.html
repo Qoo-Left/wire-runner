@@ -279,7 +279,7 @@ bind("release",release,()=>{});
 function shootToward(screenX,screenY){
  if(rope)return;
  const worldX=screenX+camera;
- const worldY=screenY;
+ const worldY=screenY+cameraY;
  let best=null,bestScore=Infinity;
  for(const a of anchors){
   const dx=a.x-p.x,dy=a.y-p.y;
